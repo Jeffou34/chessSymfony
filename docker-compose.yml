@@ -1,0 +1,75 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: symfony-php
+    volumes:
+      - .:/var/www/html
+    working_dir: /var/www/html/app
+    ports:
+      - "9000:9000"
+    depends_on:
+      - db
+
+  node:
+    image: node:20
+    container_name: symfony-node
+    working_dir: /var/www/html/app
+    volumes:
+      - .:/var/www/html
+    command: yarn dev --watch
+    # yarn install should be run manually at least once to install dependencies
+    depends_on:
+      - php
+
+  db:
+    image: mysql:8.3
+    container_name: symfony-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: symfony
+      MYSQL_USER: symfony
+      MYSQL_PASSWORD: symfony
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: symfony-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - php
+
+  mercure:
+    image: dunglas/mercure
+    container_name: symfony-mercure
+    restart: unless-stopped
+    environment:
+      # Clé secrète pour signer les JWT (à changer en prod)
+      MERCURE_JWT_SECRET: '!ChangeThisMercureSecret!'
+      # Domaines autorisés à se connecter au hub
+      MERCURE_PUBLISHER_JWT_KEY: '!ChangeThisMercureSecret!'
+      MERCURE_SUBSCRIBER_JWT_KEY: '!ChangeThisMercureSecret!'
+      # Autoriser le CORS depuis ton front (ici tout pour le dev)
+      ALLOW_ANONYMOUS: 1
+      CORS_ALLOWED_ORIGINS: '*'
+      # URL publique du hub (vue par le navigateur)
+      PUBLISHER_URL: http://mercure/.well-known/mercure
+      SUBSCRIBER_URL: http://mercure/.well-known/mercure
+      # Compat avec Symfony bundle
+      MERCURE_PUBLISH_URL: http://mercure/.well-known/mercure
+    ports:
+      - "9090:80"
+    depends_on:
+      - php
+
+volumes:
+  db_data:
