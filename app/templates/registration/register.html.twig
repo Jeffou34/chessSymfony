@@ -3,17 +3,22 @@
 {% block title %}Register{% endblock %}
 
 {% block body %}
-    <h1>Register</h1>
+    <div class="max-w-md mx-auto bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">Créer un compte</h2>
 
-    {{ form_errors(registrationForm) }}
+        {{ form_errors(registrationForm) }}
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+        {{ form_start(registrationForm, {attr: {class: 'space-y-4'}}) }}
+            {{ form_row(registrationForm.email, {attr: {class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm'}}) }}
+            {{ form_row(registrationForm.plainPassword, {
+                label: 'Mot de passe',
+                attr: {class: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm'}
+            }) }}
+            {{ form_row(registrationForm.agreeTerms) }}
 
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
+            <div>
+                <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">S'inscrire</button>
+            </div>
+        {{ form_end(registrationForm) }}
+    </div>
 {% endblock %}
