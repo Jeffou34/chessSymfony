@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% set files = ['a','b','c','d','e','f','g','h'] %}
+
+{% block title %}Game Board{% endblock %}
+
+{% block body %}
+<div class="max-w-2xl mx-auto mt-10">
+    <div class="aspect-square grid grid-cols-8 border-4 border-slate-700 rounded-xl overflow-hidden shadow-xl">
+        {% for rank in 8..1 %}
+            {% for file in files %}
+                {# index0 = 0-based; on alterne clair/foncé #}
+                {% set dark = (loop.parent.loop.index0 + loop.index0) is odd %}
+                {% set square = file ~ rank %}
+                {% set piece = board[square] ?? null %}
+
+                <div
+                    class="
+                        aspect-square flex items-center justify-center select-none
+                        {{ dark ? 'bg-yellow-800' : 'bg-orange-300' }}
+                    "
+                    data-square="{{ square }}"
+                >
+                    {% if piece %}
+                        <img
+                            src="{{ asset('images/chess/' ~ piece ~ '.svg') }}"
+                            alt="{{ piece }}"
+                            class="w-3/4 h-3/4 pointer-events-none"
+                        >
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

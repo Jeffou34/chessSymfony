@@ -3,5 +3,12 @@
 {% block title %}Home{% endblock %}
 
 {% block body %}
-    <h1>HOME</h1>
+    <section class="bg-white rounded-lg shadow-md p-8">
+        <h1 class="text-2xl font-bold mb-2">Bienvenue sur ChessSymfony</h1>
+        <p class="text-gray-600">Un petit projet Symfony pour jouer aux échecs et apprendre.</p>
+        <div class="mt-6">
+            <a href="/register" class="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Créer un compte</a>
+            <a href="/login" class="inline-block ml-3 border border-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-100">Se connecter</a>
+        </div>
+    </section>
 {% endblock %}
