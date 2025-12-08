@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+	<div class="max-w-4xl mx-auto px-4 py-6">
+		<div class="mb-4 bg-white p-4 rounded shadow">
+			<p class="text-sm text-gray-700"><strong>Joueur blanc :</strong>
+				{{ game.whitePlayer ? game.whitePlayer.email : '—' }}
+			</p>
+			<p class="text-sm text-gray-700"><strong>Joueur noir :</strong>
+				{{ game.blackPlayer ? game.blackPlayer.email : '—' }}
+			</p>
+			<p class="mt-2 text-sm text-gray-600">
+				{% if game.isWhiteTurn %}
+					C'est au blanc de jouer.
+				{% else %}
+					C'est au noir de jouer.
+				{% endif %}
+			</p>
+		</div>
+
+		{% include 'game/board.html.twig' with {'board': game.board, 'game': game} %}
+
+		<div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+			<div class="lg:col-span-2">
+				<!-- History placeholder -->
+			</div>
+			<div class="bg-white p-4 rounded shadow">
+				<h3 class="font-semibold text-gray-800 mb-3">Historique des coups</h3>
+				{% set history = game.history ?? [] %}
+				{% if history is empty %}
+					<p class="text-sm text-gray-500">Aucun coup joué.</p>
+				{% else %}
+					<div class="text-sm text-gray-700 max-h-96 overflow-y-auto">
+						{% for fen in history %}
+							<div class="text-xs text-gray-600 mb-1">{{ loop.index }}: {{ fen }}</div>
+						{% endfor %}
+					</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endblock %}

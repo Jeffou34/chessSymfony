@@ -1,11 +1,7 @@
-{% extends 'base.html.twig' %}
 {% set files = ['a','b','c','d','e','f','g','h'] %}
-
-{% block title %}Game Board{% endblock %}
-
 {% block body %}
 <div class="max-w-2xl mx-auto mt-10">
-    <div class="aspect-square grid grid-cols-8 border-4 border-slate-700 rounded-xl overflow-hidden shadow-xl">
+    <div id="chess-board" class="aspect-square grid grid-cols-8 border-4 border-slate-700 rounded-xl overflow-hidden shadow-xl">
         {% for rank in 8..1 %}
             {% for file in files %}
                 {# index0 = 0-based; on alterne clair/foncé #}
@@ -24,7 +20,9 @@
                         <img
                             src="{{ asset('images/chess/' ~ piece ~ '.svg') }}"
                             alt="{{ piece }}"
-                            class="w-3/4 h-3/4 pointer-events-none"
+                            draggable="true"
+                            data-from="{{ square }}"
+                            class="w-3/4 h-3/4 pointer-events-auto"
                         >
                     {% endif %}
                 </div>
@@ -32,4 +30,63 @@
         {% endfor %}
     </div>
 </div>
+
+<script>
+(function(){
+    const csrf = '{{ csrf_token('move') }}';
+    const boardEl = document.getElementById('chess-board');
+    const isWhiteTurn = {{ game.isWhiteTurn ? 'true' : 'false' }};
+    if (!boardEl) return;
+
+    // Determine piece color from src attribute
+    function getPieceColor(src) {
+        return src.includes('white-') ? 'white' : 'black';
+    }
+
+    boardEl.querySelectorAll('[data-square]').forEach(cell => {
+        cell.addEventListener('dragover', e => e.preventDefault());
+        cell.addEventListener('drop', async e => {
+            e.preventDefault();
+            const from = e.dataTransfer.getData('text/plain');
+            const to = cell.dataset.square;
+            if (!from || !to || from === to) return;
+
+            try {
+                const url = '{{ path('app_game_move', {'id': game.id}) }}';
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ from, to })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.error || 'Erreur');
+                    return;
+                }
+                location.reload();
+            } catch (err) {
+                console.error(err);
+                alert('Erreur réseau');
+            }
+        });
+    });
+
+    boardEl.querySelectorAll('img[data-from]').forEach(img => {
+        img.addEventListener('dragstart', e => {
+            const pieceColor = getPieceColor(img.src);
+            // Only allow dragging if it's the correct player's turn
+            if ((isWhiteTurn && pieceColor !== 'white') || (!isWhiteTurn && pieceColor !== 'black')) {
+                e.preventDefault();
+                return;
+            }
+            e.dataTransfer.setData('text/plain', img.dataset.from);
+        });
+    });
+})();
+</script>
+
 {% endblock %}

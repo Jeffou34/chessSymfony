@@ -7,8 +7,26 @@
         <h1 class="text-2xl font-bold mb-2">Bienvenue sur ChessSymfony</h1>
         <p class="text-gray-600">Un petit projet Symfony pour jouer aux échecs et apprendre.</p>
         <div class="mt-6">
-            <a href="/register" class="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Créer un compte</a>
-            <a href="/login" class="inline-block ml-3 border border-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-100">Se connecter</a>
+            {% if app.user %}
+                <div class="bg-gray-50 p-4 rounded inline-block">
+                    {{ form_start(form, {action: path('app_game_create'), method: 'POST'}) }}
+                    
+                    <div class="mb-4">
+                        {{ form_row(form.whitePlayer, {attr: {class: 'mt-1 block rounded border-gray-300'}}) }}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form_row(form.blackPlayer, {attr: {class: 'mt-1 block rounded border-gray-300'}}) }}
+                    </div>
+                    
+                    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Créer une partie</button>
+                    
+                    {{ form_end(form) }}
+                </div>
+            {% else %}
+                <a href="{{ path('app_register') }}" class="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Créer un compte</a>
+                <a href="{{ path('app_login') }}" class="inline-block ml-3 border border-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-100">Se connecter</a>
+            {% endif %}
         </div>
     </section>
 {% endblock %}
